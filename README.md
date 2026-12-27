@@ -1,60 +1,52 @@
 # MediFlow
 
-Aplikacja webowa do wystawiania i realizacji e-recept, stworzona jako zadanie na przedmiot **Organizacja usług komercyjnych w Internecie** na Politechnice Poznańskiej.
+Aplikacja do wystawiania i realizacji e-recept. Projekt na przedmiot *Organizacja usług komercyjnych w Internecie* na Politechnice Poznańskiej.
 
 ![Podgląd aplikacji MediFlow](docs/preview.jpg)
 
-## Zakres funkcji
+## Funkcje
 
-- **Portal Lekarza (`doctor.html`)** — wystawianie e-recept z walidacją numeru PESEL (11 cyfr), dodawanie leków (nazwa, ilość, cena, dawkowanie, refundacja) oraz generowanie 4-cyfrowego kodu PIN.
-- **Portal Farmaceuty (`pharmacy.html`)** — wyszukiwanie recept po PESEL i PIN, częściowa lub pełna realizacja, drukowanie paragonu oraz naliczanie rabatów.
-- **Panel Administratora (`admin.html`)** — statystyki na żywo, lista wszystkich recept z filtrowaniem i wyszukiwaniem oraz usuwanie wpisów.
-- **Interfejs PL / EN** — przełącznik języka zapamiętywany w `localStorage` oraz własne powiadomienia i okna potwierdzenia.
-
-## Zasady rabatów
-
-Rabaty dotyczą wyłącznie leków refundowanych. Progi i kody nie łączą się — automatycznie stosowany jest wyższy rabat.
-
-| Typ | Warunek / kod | Rabat |
-| :--- | :--- | :--- |
-| Próg systemowy | ≥ 200 PLN | 5% |
-| Próg systemowy | ≥ 500 PLN | 15% |
-| Próg systemowy | ≥ 1000 PLN | 25% |
-| Kod rabatowy | `MEDI10` | 10% |
-| Kod rabatowy | `RABAT20` | 20% |
+- **Lekarz (`doctor.html`):** wystawianie e-recept z kontrolą numeru PESEL, leki z dawkowaniem i refundacją, 4-cyfrowy PIN
+- **Farmaceuta (`pharmacy.html`):** wyszukiwanie po PESEL i PIN, pełna lub częściowa realizacja, paragon
+- **Administrator (`admin.html`):** statystyki na żywo, lista recept z filtrami, usuwanie
+- **Rabaty na leki refundowane:** 5% od 200 zł, 15% od 500 zł, 25% od 1000 zł albo kody `MEDI10` i `RABAT20`; liczy się wyższy
+- **Języki:** polski i angielski
 
 ## Uruchomienie
 
-Wymagania: **Node.js 18+** oraz **MongoDB** (lokalnie lub MongoDB Atlas).
+Wymaga Node.js 18 lub nowszego oraz MongoDB (lokalnie lub Atlas).
 
 ```bash
-git clone https://github.com/kkamilll/MediFlow.git
-cd MediFlow
 npm install
-npm start
+npm start    # http://localhost:3000
 ```
 
-Domyślnie serwer działa na `http://localhost:3000` i łączy się z `mongodb://127.0.0.1:27017/mediflow`. Własne ustawienia (`PORT`, `MONGO_URI`) można podać w pliku `.env` na podstawie `.env.example`.
+| Komenda | Opis |
+| --- | --- |
+| `npm run dev` | Uruchomienie z restartem po zmianach |
+| `npm run win-start`, `npm run win-dev` | To samo w Windows, ze zwolnieniem portu 3000 |
 
-Tryb deweloperski: `npm run dev` (na Windowsie dostępne są też `npm run win-start` i `npm run win-dev`).
+## Konfiguracja
 
-## API
+Skopiuj [`.env.example`](.env.example) do `.env`.
 
-| Metoda | Endpoint | Opis |
-| :--- | :--- | :--- |
-| `GET` | `/api/prescriptions` | Lista wszystkich recept |
-| `POST` | `/api/prescriptions` | Wystawienie recepty i zwrot kodu PIN |
-| `GET` | `/api/prescriptions/:pesel/:pin` | Pobranie recepty po PESEL i PIN |
-| `POST` | `/api/prescriptions/buy` | Realizacja wybranych leków |
-| `GET` | `/api/prescriptions/stats/active` | Liczba aktywnych recept |
-| `GET` | `/api/prescriptions/stats/used` | Liczba zrealizowanych recept |
-| `DELETE` | `/api/prescriptions/used` | Usunięcie wszystkich zrealizowanych recept |
-| `DELETE` | `/api/prescriptions/:id` | Usunięcie pojedynczej recepty |
+| Zmienna | Domyślnie | Opis |
+| --- | --- | --- |
+| `PORT` | `3000` | Port serwera |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/mediflow` | Adres bazy |
 
-## Technologie
+## Budowa
 
-Node.js, Express.js, MongoDB (Mongoose), HTML5, CSS3, JavaScript (ES6+).
+Node.js, Express, MongoDB (Mongoose), interfejs w HTML, CSS i JavaScript.
 
-## Licencja
+```
+server/   API i modele danych
+public/   strony lekarza, farmaceuty i administratora
+docs/     opis API
+```
 
-Projekt udostępniany na licencji MIT. Autor: [Kamil](https://github.com/kkamilll).
+Endpointy: [docs/api.md](docs/api.md).
+
+## Autor i licencja
+
+[Kamil](https://github.com/kkamilll). Licencja [MIT](LICENSE).
