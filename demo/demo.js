@@ -9,7 +9,7 @@
     const realFetch = window.fetch.bind(window);
     window.fetch = async (url, options = {}) => {
         if (typeof url !== 'string' || !url.startsWith('/api/')) return realFetch(url, options);
-        const { status, body } = api.handle(options.method || 'GET', url, options.body ? JSON.parse(options.body) : {});
+        const { status, body } = await api.handle(options.method || 'GET', url, options.body ? JSON.parse(options.body) : {});
         return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
     };
 

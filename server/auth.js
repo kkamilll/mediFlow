@@ -58,13 +58,6 @@ function createAuth({ allowDemo, secureCookies }) {
   return {
     getRole,
 
-    requireRole: (...roles) => (req, res, next) => {
-      const role = getRole(req);
-      if (!role) return res.status(401).json({ error: 'Login required' });
-      if (!roles.includes(role)) return res.status(403).json({ error: 'Access denied' });
-      next();
-    },
-
     login(req, res) {
       const { role, password } = req.body;
       if (attempts.isBlocked(req.ip)) {

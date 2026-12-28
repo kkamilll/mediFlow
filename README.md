@@ -77,9 +77,10 @@ Role z osobnymi hasłami, sesje w ciasteczkach HttpOnly, blokada po 10 błędnyc
 Node.js, Express, MongoDB (Mongoose), interfejs w HTML, CSS i JavaScript.
 
 ```
-server/   API, logowanie i modele danych
+core/     operacje na receptach, wspólne dla serwera i demo
+server/   serwer, logowanie i zapis w MongoDB
 public/   strony lekarza, farmaceuty i administratora
-demo/     API działające w przeglądarce, dla GitHub Pages
+demo/     zapis w przeglądarce, dla GitHub Pages
 test/     testy (node:test)
 docs/     opis API
 ```

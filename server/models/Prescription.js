@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const { VALIDITY_MS } = require('../../public/js/shared');
 
 const prescriptionSchema = new mongoose.Schema({
   pesel: { type: String, required: true },
@@ -24,22 +23,8 @@ const prescriptionSchema = new mongoose.Schema({
     date: { type: Date, default: Date.now }
   }],
   createdAt: { type: Date, default: Date.now }
-}, {
-  // Dwie równoczesne realizacje tej samej recepty: druga dostaje VersionError.
-  optimisticConcurrency: true,
-  toJSON: { virtuals: true }
 });
 
 prescriptionSchema.index({ pesel: 1, pin: 1 });
-
-prescriptionSchema.virtual('expiresAt').get(function () {
-  return new Date(this.createdAt.getTime() + VALIDITY_MS);
-});
-
-prescriptionSchema.virtual('expired').get(function () {
-  return this.status === 'active' && this.expiresAt.getTime() <= Date.now();
-});
-
-prescriptionSchema.statics.validSince = () => new Date(Date.now() - VALIDITY_MS);
 
 module.exports = mongoose.model('Prescription', prescriptionSchema);

@@ -15,7 +15,7 @@ function replaceOnce(html, search, replacement, file) {
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'public'), DIST, { recursive: true });
-fs.cpSync(path.join(ROOT, 'demo'), path.join(DIST, 'demo'), { recursive: true });
+for (const dir of ['core', 'demo']) fs.cpSync(path.join(ROOT, dir), path.join(DIST, dir), { recursive: true });
 
 for (const file of fs.readdirSync(DIST).filter(name => name.endsWith('.html'))) {
   const target = path.join(DIST, file);
@@ -24,7 +24,7 @@ for (const file of fs.readdirSync(DIST).filter(name => name.endsWith('.html'))) 
     `<meta charset="UTF-8">\n    <meta http-equiv="Content-Security-Policy" content="${CSP}">`, file);
   html = replaceOnce(html, '</head>', '    <link rel="stylesheet" href="demo/demo.css">\n</head>', file);
   html = html.replace(/ *<script src="js\/shared\.js"><\/script>\r?\n/, '');
-  html = replaceOnce(html, SCRIPT, [SCRIPT, ...['js/shared.js', 'demo/api.js', 'demo/demo.js']
+  html = replaceOnce(html, SCRIPT, [SCRIPT, ...['js/shared.js', 'core/handlers.js', 'demo/api.js', 'demo/demo.js']
     .map(src => `    <script src="${src}"></script>`)].join('\n'), file);
   fs.writeFileSync(target, html);
 }
