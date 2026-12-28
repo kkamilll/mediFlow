@@ -51,6 +51,23 @@ Skopiuj [`.env.example`](.env.example) do `.env`.
 | `NODE_ENV` | | `production` na serwerze z HTTPS |
 | `TRUST_PROXY` | | `1` tylko za zewnętrznym proxy |
 
+## Hosting
+
+| | GitHub Pages (demo) | Serwer |
+| --- | --- | --- |
+| Dane | w przeglądarce, na jednym urządzeniu | wspólne, w MongoDB |
+| Logowanie i blokady | tylko pokazowe | tak |
+
+**GitHub Pages:** w repozytorium ustaw Settings → Pages → Source: **GitHub Actions**. Każdy push do `main` publikuje nową wersję.
+
+**Render + MongoDB Atlas:**
+
+1. W Atlas utwórz bazę i użytkownika, a w Network Access zezwól na połączenia z Rendera.
+2. W Render dodaj Web Service z tego repozytorium: build `npm ci`, start `npm start`.
+3. Ustaw zmienne: `HOST=0.0.0.0`, `NODE_ENV=production`, `TRUST_PROXY=1`, `MONGO_URI` i trzy hasła ról. `PORT` ustawia Render.
+
+Na innym serwerze zmienne są te same, a aplikacja musi działać za reverse proxy z HTTPS, bo bez niego logowanie nie zadziała.
+
 ## Bezpieczeństwo
 
 Role z osobnymi hasłami, sesje w ciasteczkach HttpOnly, blokada po 10 błędnych logowaniach i 5 błędnych kodach PIN, walidacja danych i ceny liczone na serwerze, nagłówki CSP. To projekt edukacyjny, nie wprowadzaj do niego prawdziwych danych pacjentów.
@@ -66,8 +83,6 @@ demo/     API działające w przeglądarce, dla GitHub Pages
 test/     testy (node:test)
 docs/     opis API
 ```
-
-Każdy push do `main` uruchamia testy i publikuje demo.
 
 Endpointy: [docs/api.md](docs/api.md). Plany rozwoju: [TODO.md](TODO.md).
 
