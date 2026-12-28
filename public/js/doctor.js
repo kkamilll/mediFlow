@@ -1,20 +1,34 @@
 let medications = [];
+let issued = null;
 
 document.getElementById('add-med-btn').addEventListener('click', addMed);
 document.getElementById('save-btn').addEventListener('click', savePrescription);
-window.addEventListener('mediflow:langchange', renderMeds);
+document.getElementById('issue-another-btn').addEventListener('click', () => location.reload());
+document.getElementById('print-pres-btn').addEventListener('click', () => window.print());
+document.getElementById('med-items').addEventListener('click', e => {
+    const btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    medications.splice(Number(btn.dataset.remove), 1);
+    renderMeds();
+});
+window.addEventListener('mediflow:langchange', () => {
+    renderMeds();
+    if (issued) renderIssued();
+});
 
 function addMed() {
     const name = document.getElementById('med-name').value.trim();
-    const qty = parseInt(document.getElementById('med-qty').value);
+    const qty = Number(document.getElementById('med-qty').value);
     const price = parseFloat(document.getElementById('med-price').value);
     const dosage = document.getElementById('med-dosage').value.trim();
     const promo = document.getElementById('med-promo').checked;
 
     if (!name) { UI.toast(I18N.t('doctor.errName'), 'warning'); return; }
-    if (isNaN(qty) || qty < 1) { UI.toast(I18N.t('doctor.errQty'), 'warning'); return; }
-    if (isNaN(price) || price <= 0) { UI.toast(I18N.t('doctor.errPrice'), 'warning'); return; }
+    if (!Number.isInteger(qty) || qty < 1 || qty > 100) { UI.toast(I18N.t('doctor.errQty'), 'warning'); return; }
+    if (isNaN(price) || price < 0.01 || price > 100000) { UI.toast(I18N.t('doctor.errPrice'), 'warning'); return; }
     if (!dosage) { UI.toast(I18N.t('doctor.errDosage'), 'warning'); return; }
+
+    if (medications.length >= 20) { UI.toast(I18N.t('doctor.errTooMany'), 'warning'); return; }
 
     medications.push({ name, quantity: qty, price, dosage, canDiscount: promo });
     renderMeds();
@@ -47,22 +61,28 @@ function renderMeds() {
                     ${UI.escapeHtml(m.dosage)} • ${m.quantity} ${I18N.t('unit.pack')} • <strong>${m.price.toFixed(2)} PLN</strong>
                 </div>
             </div>
-            <button class="btn btn-danger" style="width: auto; padding: 6px 12px; font-size: 0.75rem;" onclick="removeMed(${i})">${I18N.t('doctor.removeBtn')}</button>
+            <button class="btn btn-danger" style="width: auto; padding: 6px 12px; font-size: 0.75rem;" data-remove="${i}">${I18N.t('doctor.removeBtn')}</button>
         </div>
     `).join('');
 }
 
-window.removeMed = function(i) {
-    medications.splice(i, 1);
-    renderMeds();
-};
+function renderIssued() {
+    const meds = issued.medications
+        .map(m => `<li>${UI.escapeHtml(m.name)}, ${UI.escapeHtml(m.dosage)}, ${m.quantity} ${I18N.t('unit.pack')}</li>`)
+        .join('');
+    document.getElementById('issued-details').innerHTML = `
+        <div><strong>PESEL:</strong> ${UI.escapeHtml(issued.pesel)}</div>
+        <div><strong>${I18N.t('pres.validUntil')}:</strong> ${UI.formatDate(issued.expiresAt)}</div>
+        <ul style="margin: 8px 0 0 20px;">${meds}</ul>
+    `;
+}
 
 async function savePrescription() {
     const peselInput = document.getElementById('pesel');
     const pesel = peselInput.value.trim();
     const peselError = document.getElementById('pesel-error');
     
-    if (!/^\d{11}$/.test(pesel)) {
+    if (!MediFlow.isValidPesel(pesel)) {
         peselInput.classList.add('invalid');
         peselError.style.display = 'block';
         return;
@@ -80,17 +100,16 @@ async function savePrescription() {
     btn.innerText = I18N.t('doctor.saving');
 
     try {
-        const res = await fetch('/api/prescriptions', {
+        const res = await UI.api('/api/prescriptions', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pesel, medications })
         });
         
         if (!res.ok) throw new Error("Server error");
         
-        const data = await res.json();
-        
-        document.getElementById('final-pin').innerText = data.pin;
+        issued = await res.json();
+        renderIssued();
+        document.getElementById('final-pin').innerText = issued.pin;
         document.getElementById('result-overlay').classList.remove('hidden');
     } catch (err) {
         UI.toast(I18N.t('doctor.errServer'), 'error');

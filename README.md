@@ -1,20 +1,23 @@
 # MediFlow
 
+[![CI](https://github.com/kkamilll/MediFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/kkamilll/MediFlow/actions/workflows/ci.yml)
+
 Aplikacja do wystawiania i realizacji e-recept. Projekt na przedmiot *Organizacja usług komercyjnych w Internecie* na Politechnice Poznańskiej.
 
 ![Podgląd aplikacji MediFlow](docs/preview.jpg)
 
 ## Funkcje
 
-- **Lekarz (`doctor.html`):** wystawianie e-recept z kontrolą numeru PESEL, leki z dawkowaniem i refundacją, 4-cyfrowy PIN
+- **Lekarz (`doctor.html`):** wystawianie e-recept z kontrolą numeru PESEL, leki z dawkowaniem i refundacją, 4-cyfrowy PIN, wydruk dla pacjenta
 - **Farmaceuta (`pharmacy.html`):** wyszukiwanie po PESEL i PIN, pełna lub częściowa realizacja, paragon
-- **Administrator (`admin.html`):** statystyki na żywo, lista recept z filtrami, usuwanie
+- **Administrator (`admin.html`):** statystyki i sprzedaż, lista recept z filtrami, eksport CSV, usuwanie
+- **Ważność:** recepta wygasa po 30 dniach
 - **Rabaty na leki refundowane:** 5% od 200 zł, 15% od 500 zł, 25% od 1000 zł albo kody `MEDI10` i `RABAT20`; liczy się wyższy
 - **Języki:** polski i angielski
 
 ## Uruchomienie
 
-Wymaga Node.js 18 lub nowszego oraz MongoDB (lokalnie lub Atlas).
+Wymaga Node.js 20.19 lub nowszego oraz MongoDB (lokalnie lub Atlas).
 
 ```bash
 npm install
@@ -25,6 +28,13 @@ npm start    # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Uruchomienie z restartem po zmianach |
 | `npm run win-start`, `npm run win-dev` | To samo w Windows, ze zwolnieniem portu 3000 |
+| `npm test` | Testy API i bezpieczeństwa (wymagają lokalnej MongoDB) |
+
+| Konto demo (tylko lokalnie) | Hasło |
+| --- | --- |
+| Lekarz | `lekarz123` |
+| Farmaceuta | `farmaceuta123` |
+| Administrator | `admin123` |
 
 ## Konfiguracja
 
@@ -32,20 +42,28 @@ Skopiuj [`.env.example`](.env.example) do `.env`.
 
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
-| `PORT` | `3000` | Port serwera |
+| `PORT`, `HOST` | `3000`, `127.0.0.1` | Port i adres nasłuchu |
 | `MONGO_URI` | `mongodb://127.0.0.1:27017/mediflow` | Adres bazy |
+| `DOCTOR_PASSWORD`, `PHARMACIST_PASSWORD`, `ADMIN_PASSWORD` | konta demo | Hasła ról, na serwerze wymagane (min. 12 znaków) |
+| `NODE_ENV` | | `production` na serwerze z HTTPS |
+| `TRUST_PROXY` | | `1` tylko za zewnętrznym proxy |
+
+## Bezpieczeństwo
+
+Role z osobnymi hasłami, sesje w ciasteczkach HttpOnly, blokada po 10 błędnych logowaniach i 5 błędnych kodach PIN, walidacja danych i ceny liczone na serwerze, nagłówki CSP. To projekt edukacyjny, nie wprowadzaj do niego prawdziwych danych pacjentów.
 
 ## Budowa
 
 Node.js, Express, MongoDB (Mongoose), interfejs w HTML, CSS i JavaScript.
 
 ```
-server/   API i modele danych
+server/   API, logowanie i modele danych
 public/   strony lekarza, farmaceuty i administratora
+test/     testy (node:test)
 docs/     opis API
 ```
 
-Endpointy: [docs/api.md](docs/api.md).
+Endpointy: [docs/api.md](docs/api.md). Plany rozwoju: [TODO.md](TODO.md).
 
 ## Autor i licencja
 

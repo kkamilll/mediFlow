@@ -133,5 +133,33 @@
             .replace(/'/g, '&#39;');
     }
 
-    window.UI = { toast, confirm, escapeHtml };
+    function formatDate(iso, withTime = false) {
+        if (!iso) return '';
+        const locale = window.I18N && window.I18N.lang === 'en' ? 'en-GB' : 'pl-PL';
+        const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+        if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
+        return new Date(iso).toLocaleString(locale, options);
+    }
+
+    // Sesja wygasła albo należy do innej roli: przeładowanie strony kieruje do logowania.
+    async function api(url, options = {}) {
+        const { body, ...rest } = options;
+        const res = await fetch(url, body === undefined ? rest : {
+            ...rest,
+            headers: { 'Content-Type': 'application/json' },
+            body
+        });
+        if (res.status === 401 || res.status === 403) location.reload();
+        return res;
+    }
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+            await fetch('/api/logout', { method: 'POST' }).catch(() => {});
+            location.href = 'index.html';
+        });
+    }
+
+    window.UI = { toast, confirm, escapeHtml, formatDate, api };
 })();

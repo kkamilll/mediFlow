@@ -1,9 +1,12 @@
 let currentPres = null;
-let promoBonus = 0; 
+let promoCode = '';
+let receipt = null;
 
 document.getElementById('v-btn').addEventListener('click', verify);
 document.getElementById('apply-promo-btn').addEventListener('click', applyPromo);
 document.getElementById('buy-btn').addEventListener('click', finalizeTransaction);
+document.getElementById('print-btn').addEventListener('click', () => window.print());
+document.getElementById('med-list').addEventListener('change', updateSummary);
 window.addEventListener('mediflow:langchange', () => {
     if (currentPres) {
         const checkedIndices = new Set(
@@ -13,6 +16,11 @@ window.addEventListener('mediflow:langchange', () => {
         render(checkedIndices);
     }
 });
+
+function lookupErrorKey(status) {
+    if (status === 429) return 'pharmacy.errTooMany';
+    return status === 404 ? 'pharmacy.errNotFound' : 'ui.errServer';
+}
 
 async function verify() {
     const pesel = document.getElementById('v-pesel').value.trim();
@@ -24,19 +32,23 @@ async function verify() {
     btn.innerText = I18N.t('pharmacy.searching');
 
     try {
-        const res = await fetch(`/api/prescriptions/${pesel}/${pin}`);
-        if (!res.ok) throw new Error(I18N.t('pharmacy.errNotFound'));
+        const res = await UI.api('/api/prescriptions/lookup', {
+            method: 'POST',
+            body: JSON.stringify({ pesel, pin })
+        });
+        if (!res.ok) throw new Error(I18N.t(lookupErrorKey(res.status)));
         
         currentPres = await res.json();
         document.getElementById('content').classList.remove('hidden');
-        promoBonus = 0;
+        promoCode = '';
+        receipt = null;
         document.getElementById('promo-input').value = '';
-        document.getElementById('print-btn').style.display = 'none';
         render();
         
         document.getElementById('content').scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
-        UI.toast(err.message, 'error');
+        currentPres = null;
+        UI.toast(err instanceof TypeError ? I18N.t('ui.errServer') : err.message, 'error');
         document.getElementById('content').classList.add('hidden');
     } finally {
         btn.disabled = false;
@@ -47,28 +59,28 @@ async function verify() {
 function render(checkedIndices = null) {
     const list = document.getElementById('med-list');
     const allDone = currentPres.medications.every(m => m.status === 'done');
+    const closed = allDone || currentPres.expired;
 
-    const existingBanner = document.getElementById('all-done-banner');
-    if (existingBanner) existingBanner.remove();
-    if (allDone) {
+    document.getElementById('pres-banner')?.remove();
+    if (closed) {
+        const prefix = allDone ? 'pharmacy.allDone' : 'pharmacy.expired';
+        const colors = allDone
+            ? 'background:#f0fdf4;border:2px solid #22c55e;color:#15803d;'
+            : 'background:#fffbeb;border:2px solid #f59e0b;color:#b45309;';
         const banner = document.createElement('div');
-        banner.id = 'all-done-banner';
-        banner.style.cssText = 'background:#f0fdf4;border:2px solid #22c55e;border-radius:10px;padding:18px 24px;margin-bottom:16px;display:flex;align-items:center;gap:14px;font-weight:700;color:#15803d;';
-        banner.innerHTML = `<span style="font-size:1.8rem;">✅</span><div><div>${I18N.t('pharmacy.allDoneTitle')}</div><div style="font-weight:500;font-size:0.85rem;margin-top:2px;color:#16a34a;">${I18N.t('pharmacy.allDoneDesc')}</div></div>`;
+        banner.id = 'pres-banner';
+        banner.style.cssText = `${colors}border-radius:10px;padding:18px 24px;margin-bottom:16px;display:flex;align-items:center;gap:14px;font-weight:700;`;
+        banner.innerHTML = `<span style="font-size:1.8rem;">${allDone ? '✅' : '⏰'}</span><div><div>${I18N.t(`${prefix}Title`)}</div><div style="font-weight:500;font-size:0.85rem;margin-top:2px;">${I18N.t(`${prefix}Desc`)}</div></div>`;
         list.parentElement.insertBefore(banner, list);
-        document.getElementById('buy-btn').disabled = true;
-        document.getElementById('buy-btn').style.opacity = '0.5';
-    } else {
-        document.getElementById('buy-btn').disabled = false;
-        document.getElementById('buy-btn').style.opacity = '1';
     }
+    document.getElementById('buy-btn').disabled = closed;
+    document.getElementById('buy-btn').style.opacity = closed ? '0.5' : '1';
 
     list.innerHTML = currentPres.medications.map((m, i) => `
-        <div class="list-item" style="${m.status === 'done' ? 'background: #f1f5f9; opacity: 0.7;' : ''}">
+        <div class="list-item ${receipt && !receipt.indices.includes(i) ? 'no-print' : ''}" style="${m.status === 'done' ? 'background: #f1f5f9; opacity: 0.7;' : ''}">
             <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
                 <input type="checkbox" id="m-check-${i}" class="m-check" data-idx="${i}" 
-                       ${m.status === 'done' ? 'checked disabled' : (checkedIndices && checkedIndices.has(i) ? 'checked' : '')} 
-                       onchange="updateSummary()" 
+                       ${m.status === 'done' ? 'checked disabled' : currentPres.expired ? 'disabled' : (checkedIndices && checkedIndices.has(i) ? 'checked' : '')} 
                        style="width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary);">
                 <label for="m-check-${i}" style="cursor: pointer; flex: 1;">
                     <div style="font-weight: 700; ${m.status === 'done' ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">
@@ -92,23 +104,18 @@ function updateSummary() {
     const checks = document.querySelectorAll('.m-check:checked:not(:disabled)');
     const selected = Array.from(checks).map(c => currentPres.medications[parseInt(c.dataset.idx)]);
 
-    const subtotal = selected.reduce((s, m) => s + (m.price * m.quantity), 0);
-    const eligible = selected.reduce((s, m) => s + (m.canDiscount ? (m.price * m.quantity) : 0), 0);
-
-    let autoPerc = 0;
-    if (eligible >= 1000) autoPerc = 0.25;
-    else if (eligible >= 500) autoPerc = 0.15;
-    else if (eligible >= 200) autoPerc = 0.05;
-
-    const perc = Math.max(autoPerc, promoBonus);
-
-    const disc = eligible * perc;
-    const total = subtotal - disc;
+    // Po sprzedaży pokazujemy kwoty z serwera, dopóki nie zaczyna się kolejne zaznaczanie.
+    const showReceipt = Boolean(receipt) && selected.length === 0;
+    const price = MediFlow.calculatePrice(selected, promoCode);
+    const { eligible, autoPercent, promoPercent } = price;
+    const { subtotal, percent, discount, total } = showReceipt ? receipt : price;
 
     document.getElementById('s-subtotal').innerText = subtotal.toFixed(2) + " PLN";
-    document.getElementById('s-perc').innerText = `(${(perc * 100).toFixed(0)}%)`;
-    document.getElementById('s-disc').innerText = `-${disc.toFixed(2)} PLN`;
+    document.getElementById('s-perc').innerText = `(${percent}%)`;
+    document.getElementById('s-disc').innerText = `-${discount.toFixed(2)} PLN`;
     document.getElementById('s-total').innerText = total.toFixed(2) + " PLN";
+    document.getElementById('receipt-date').innerText = receipt ? UI.formatDate(receipt.date, true) : '';
+    document.getElementById('print-btn').style.display = showReceipt ? 'block' : 'none';
 
     const bar = document.getElementById('p-bar');
     bar.style.width = Math.min((eligible / 1000) * 100, 100) + '%';
@@ -122,22 +129,9 @@ function updateSummary() {
         tip.innerText = I18N.t('pharmacy.tipNotEligible');
         tip.style.background = "#fff1f2";
         tip.style.color = "#be123c";
-    } else if (promoBonus > 0) {
-        const codeName = promoBonus === 0.20 ? 'RABAT20' : 'MEDI10';
-        const bonusPerc = (promoBonus * 100).toFixed(0);
-        const autoPercStr = (autoPerc * 100).toFixed(0);
-        if (promoBonus >= autoPerc) {
-            tip.innerText = I18N.t('pharmacy.tipPromoActive', {
-                code: codeName,
-                bonus: bonusPerc
-            });
-        } else {
-            tip.innerText = I18N.t('pharmacy.tipAutoBetter', {
-                code: codeName,
-                bonus: bonusPerc,
-                auto: autoPercStr
-            });
-        }
+    } else if (promoPercent > 0) {
+        const key = promoPercent >= autoPercent ? 'pharmacy.tipPromoActive' : 'pharmacy.tipAutoBetter';
+        tip.innerText = I18N.t(key, { code: promoCode, bonus: promoPercent, auto: autoPercent });
         tip.style.background = "#f0fdf4";
         tip.style.color = "var(--secondary)";
     } else {
@@ -161,18 +155,12 @@ function updateSummary() {
     }
 }
 
-window.updateSummary = updateSummary; 
-
 function applyPromo() {
     const val = document.getElementById('promo-input').value.trim().toUpperCase();
-    if (val === "MEDI10") {
-        promoBonus = 0.10;
-        updateSummary();
-        UI.toast(I18N.t('pharmacy.promoApplied10'), 'success');
-    } else if (val === "RABAT20") {
-        promoBonus = 0.20;
-        updateSummary();
-        UI.toast(I18N.t('pharmacy.promoApplied20'), 'success');
+    if (MediFlow.PROMO_CODES.has(val)) {
+        promoCode = val;
+        if (currentPres) updateSummary();
+        UI.toast(I18N.t('pharmacy.promoApplied', { code: val, bonus: MediFlow.PROMO_CODES.get(val) }), 'success');
     } else if (val === "") {
         UI.toast(I18N.t('pharmacy.promoEmpty'), 'warning');
     } else {
@@ -192,33 +180,36 @@ async function finalizeTransaction() {
     });
     if (!confirmed) return;
 
+    let sold = false;
     const btn = document.getElementById('buy-btn');
     btn.disabled = true;
     btn.innerText = I18N.t('pharmacy.processing');
 
     try {
-        const res = await fetch('/api/prescriptions/buy', {
+        const res = await UI.api('/api/prescriptions/buy', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                pesel: currentPres.pesel, 
-                pin: currentPres.pin, 
-                indices 
+            body: JSON.stringify({
+                pesel: currentPres.pesel,
+                pin: currentPres.pin,
+                indices,
+                promoCode
             })
         });
-        
-        const data = await res.json();
-        if (data.success) {
-            UI.toast(I18N.t('pharmacy.successFinalize'), 'success');
-            document.getElementById('print-btn').style.display = 'block';
-            currentPres.medications = data.medications;
-            currentPres.status = data.status;
-            render();
+        if (!res.ok) {
+            UI.toast(I18N.t(res.status === 409 ? 'pharmacy.errConflict' : 'pharmacy.errFinalize'), 'error');
+            return;
         }
+
+        const data = await res.json();
+        receipt = data.receipt;
+        sold = true;
+        currentPres.medications = data.medications;
+        currentPres.status = data.status;
+        UI.toast(I18N.t('pharmacy.successFinalize'), 'success');
     } catch (err) {
         UI.toast(I18N.t('pharmacy.errFinalize'), 'error');
     } finally {
-        btn.disabled = false;
         btn.innerText = I18N.t('pharmacy.buyBtn');
+        render(new Set(sold ? [] : indices));
     }
 }

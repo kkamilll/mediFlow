@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="login.title">Logowanie | MediFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+</head>
+<body>
+
+    <div class="app-shell animate-in" style="max-width: 460px;">
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <a href="index.html" style="text-decoration: none;">
+                <h1 style="font-size: 1.5rem; margin: 0;">MediFlow</h1>
+            </a>
+            <div class="lang-switcher" role="group" aria-label="Language">
+                <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+                <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </header>
+
+        <form class="card" id="login-form">
+            <h2 class="card-title" data-i18n="login.heading">🔐 Logowanie</h2>
+            <div class="form-group">
+                <label for="login-role" data-i18n="login.role">Rola</label>
+                <select id="login-role">
+                    <option value="doctor" data-i18n="nav.doctor">Lekarz</option>
+                    <option value="pharmacist" data-i18n="nav.pharmacy">Farmaceuta</option>
+                    <option value="admin" data-i18n="nav.admin">Administrator</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="login-password" data-i18n="login.password">Hasło</label>
+                <input type="password" id="login-password" autocomplete="current-password" required autofocus>
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="login.submit">Zaloguj się</button>
+        </form>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

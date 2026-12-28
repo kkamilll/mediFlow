@@ -3,28 +3,26 @@ let currentFilter = 'all';
 
 const esc = str => UI.escapeHtml(str);
 
-function formatDate(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const locale = I18N.lang === 'en' ? 'en-GB' : 'pl-PL';
-    return d.toLocaleString(locale, {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit'
-    });
-}
+const statusOf = p => (p.expired ? 'expired' : p.status);
+const STATUS_KEYS = { active: 'admin.statusActive', used: 'admin.statusUsed', expired: 'admin.statusExpired' };
+const salesTotal = p => (p.sales || []).reduce((sum, s) => sum + s.total, 0);
 
-function renderPrescriptions() {
-    const container = document.getElementById('admin-prescriptions');
-    const query = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+function getFiltered() {
+    const query = document.getElementById('admin-search').value.trim().toLowerCase();
 
-    const filtered = allPrescriptions.filter(p => {
-        if (currentFilter !== 'all' && p.status !== currentFilter) return false;
+    return allPrescriptions.filter(p => {
+        if (currentFilter !== 'all' && statusOf(p) !== currentFilter) return false;
         if (!query) return true;
         const inPesel = (p.pesel || '').includes(query);
         const inPin = (p.pin || '').includes(query);
         const inMeds = (p.medications || []).some(m => (m.name || '').toLowerCase().includes(query));
         return inPesel || inPin || inMeds;
     });
+}
+
+function renderPrescriptions() {
+    const container = document.getElementById('admin-prescriptions');
+    const filtered = getFiltered();
 
     if (filtered.length === 0) {
         container.innerHTML = `<div class="admin-empty">${I18N.t('admin.empty')}</div>`;
@@ -32,9 +30,8 @@ function renderPrescriptions() {
     }
 
     container.innerHTML = filtered.map(p => {
-        const isUsed = p.status === 'used';
-        const statusClass = isUsed ? 'status-pill-used' : 'status-pill-active';
-        const statusText = isUsed ? I18N.t('admin.statusUsed') : I18N.t('admin.statusActive');
+        const status = statusOf(p);
+        const sold = salesTotal(p);
 
         const medsHtml = (p.medications || []).map(m => {
             const done = m.status === 'done';
@@ -58,12 +55,13 @@ function renderPrescriptions() {
                     <div class="pres-meta">
                         <span><strong>PESEL:</strong> ${esc(p.pesel)}</span>
                         <span class="pin-pill">PIN: ${esc(p.pin)}</span>
-                        <span class="status-pill ${statusClass}">${statusText}</span>
-                        <span style="font-size: 0.78rem; color: var(--text-muted);">${formatDate(p.createdAt)}</span>
+                        <span class="status-pill status-pill-${status}">${I18N.t(STATUS_KEYS[status])}</span>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">${UI.formatDate(p.createdAt, true)} • ${I18N.t('pres.validUntil')}: ${UI.formatDate(p.expiresAt)}</span>
+                        ${sold ? `<span style="font-size: 0.78rem; font-weight: 700;">${sold.toFixed(2)} PLN</span>` : ''}
                     </div>
                     <button type="button" class="btn btn-danger"
                         style="width: auto; padding: 6px 12px; font-size: 0.75rem;"
-                        onclick="deleteOne('${esc(p._id)}', '${esc(p.pesel)}', '${esc(p.pin)}')">
+                        data-delete="${esc(p._id)}">
                         ${I18N.t('admin.deleteOne')}
                     </button>
                 </div>
@@ -77,15 +75,18 @@ async function loadStats(manual = false) {
     const btn = document.getElementById('refresh-btn');
     if (manual) { btn.style.animation = 'spin 0.6s linear'; setTimeout(() => btn.style.animation = '', 700); }
     try {
-        const res = await fetch('/api/prescriptions');
+        const res = await UI.api('/api/prescriptions');
         if (!res.ok) throw new Error('Failed');
         allPrescriptions = await res.json();
 
-        const activeCount = allPrescriptions.filter(p => p.status === 'active').length;
+        const activeCount = allPrescriptions.filter(p => statusOf(p) === 'active').length;
         const usedCount = allPrescriptions.filter(p => p.status === 'used').length;
 
         document.getElementById('stat-active').innerText = activeCount;
         document.getElementById('stat-used').innerText = usedCount;
+        document.getElementById('stat-expired').innerText = allPrescriptions.filter(p => p.expired).length;
+        document.getElementById('stat-sales').innerText =
+            allPrescriptions.reduce((sum, p) => sum + salesTotal(p), 0).toFixed(2) + ' PLN';
         const now = new Date();
         document.getElementById('last-updated').innerText =
             `(${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')})`;
@@ -94,11 +95,14 @@ async function loadStats(manual = false) {
     } catch {
         document.getElementById('stat-active').innerText = '?';
         document.getElementById('stat-used').innerText = '?';
+        document.getElementById('stat-expired').innerText = '?';
+        document.getElementById('stat-sales').innerText = '?';
         if (manual) UI.toast(I18N.t('admin.loadError'), 'error');
     }
 }
 
-async function deleteOne(id, pesel, pin) {
+async function deleteOne(id) {
+    const { pesel, pin } = allPrescriptions.find(p => p._id === id);
     const confirmed = await UI.confirm({
         message: I18N.t('admin.deleteOneConfirm', { pesel, pin }),
         confirmText: I18N.t('ui.deleteConfirmBtn'),
@@ -107,7 +111,7 @@ async function deleteOne(id, pesel, pin) {
     if (!confirmed) return;
 
     try {
-        const res = await fetch(`/api/prescriptions/${id}`, { method: 'DELETE' });
+        const res = await UI.api(`/api/prescriptions/${id}`, { method: 'DELETE' });
         if (!res.ok) throw new Error('Failed');
         UI.toast(I18N.t('admin.deleteOneSuccess'), 'success');
         loadStats();
@@ -133,7 +137,8 @@ async function clearUsed() {
     btn.innerText = I18N.t('index.deleting');
 
     try {
-        const res = await fetch('/api/prescriptions/used', { method: 'DELETE' });
+        const res = await UI.api('/api/prescriptions/used', { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed');
         const data = await res.json();
         UI.toast(I18N.t('index.clearSuccess', { count: data.deleted }), 'success');
         loadStats();
@@ -145,9 +150,42 @@ async function clearUsed() {
     }
 }
 
-window.loadStats = loadStats;
-window.deleteOne = deleteOne;
-window.clearUsed = clearUsed;
+// Komórka zaczynająca się od =, +, - lub @ zostałaby w Excelu wykonana jako formuła.
+function csvCell(value) {
+    let text = String(value ?? '');
+    if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+function exportCsv() {
+    const rows = getFiltered();
+    if (rows.length === 0) return UI.toast(I18N.t('admin.empty'), 'info');
+
+    const header = ['csv.issued', 'pres.validUntil', 'csv.pesel', 'csv.status', 'csv.meds', 'csv.sales'].map(k => I18N.t(k));
+    const lines = rows.map(p => [
+        UI.formatDate(p.createdAt, true),
+        UI.formatDate(p.expiresAt),
+        `${p.pesel.slice(0, 2)}*******${p.pesel.slice(-2)}`,
+        I18N.t(STATUS_KEYS[statusOf(p)]),
+        p.medications.map(m => `${m.name} x${m.quantity}`).join(', '),
+        salesTotal(p).toFixed(2).replace('.', I18N.lang === 'pl' ? ',' : '.')
+    ]);
+
+    const csv = '\uFEFF' + [header, ...lines].map(row => row.map(csvCell).join(';')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = `mediflow-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+document.getElementById('refresh-btn').addEventListener('click', () => loadStats(true));
+document.getElementById('clear-btn').addEventListener('click', clearUsed);
+document.getElementById('export-btn').addEventListener('click', exportCsv);
+document.getElementById('admin-prescriptions').addEventListener('click', e => {
+    const btn = e.target.closest('[data-delete]');
+    if (btn) deleteOne(btn.dataset.delete);
+});
 
 document.querySelectorAll('.filter-tab').forEach(tab => {
     tab.addEventListener('click', () => {

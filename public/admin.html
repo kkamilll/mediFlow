@@ -11,9 +11,9 @@
 
     <div class="app-shell animate-in">
         <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 16px;">
-            <div style="cursor: pointer;" onclick="location.href='index.html'">
+            <a href="index.html" style="text-decoration: none;">
                 <h1 style="font-size: 1.5rem; margin: 0;">MediFlow</h1>
-            </div>
+            </a>
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                 <nav style="margin: 0;">
                     <a href="index.html" data-i18n="nav.home">Start</a>
@@ -25,6 +25,7 @@
                     <button type="button" class="lang-btn active" data-lang="pl">PL</button>
                     <button type="button" class="lang-btn" data-lang="en">EN</button>
                 </div>
+                <button type="button" class="btn btn-outline btn-small" id="logout-btn" data-i18n="nav.logout">Wyloguj</button>
             </div>
         </header>
 
@@ -35,13 +36,16 @@
                     <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span data-i18n="index.dbStatus">Status bazy danych:</span>
                         <strong id="stat-active" style="color: var(--primary);">—</strong> <span data-i18n="index.activeLabel">aktywnych</span> •
-                        <strong id="stat-used" style="color: var(--secondary);">—</strong> <span data-i18n="index.usedLabel">zrealizowanych</span>
-                        <button onclick="loadStats(true)" id="refresh-btn" data-i18n-title="index.refreshTitle" title="Odśwież statystyki" style="background: none; border: none; cursor: pointer; font-size: 1rem; padding: 0; line-height: 1; color: var(--text-muted);">🔄</button>
+                        <strong id="stat-used" style="color: var(--secondary);">—</strong> <span data-i18n="index.usedLabel">zrealizowanych</span> •
+                        <strong id="stat-expired" style="color: var(--accent);">—</strong> <span data-i18n="admin.expiredLabel">wygasłych</span> •
+                        <span data-i18n="admin.salesLabel">sprzedaż:</span> <strong id="stat-sales">—</strong>
+                        <button type="button" id="refresh-btn" data-i18n-title="index.refreshTitle" title="Odśwież statystyki" style="background: none; border: none; cursor: pointer; font-size: 1rem; padding: 0; line-height: 1; color: var(--text-muted);">🔄</button>
                         <span id="last-updated" style="font-size: 0.78rem; color: var(--text-muted);"></span>
                     </p>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button id="clear-btn" class="btn btn-danger" data-i18n="index.clearBtn" style="width: auto; padding: 10px 24px; font-size: 0.85rem;" onclick="clearUsed()">
+                    <button type="button" id="export-btn" class="btn btn-outline" data-i18n="admin.exportBtn" style="width: auto; padding: 10px 24px; font-size: 0.85rem;">⬇️ Eksport CSV</button>
+                    <button id="clear-btn" class="btn btn-danger" data-i18n="index.clearBtn" style="width: auto; padding: 10px 24px; font-size: 0.85rem;">
                         🗑️ Usuń zrealizowane
                     </button>
                 </div>
@@ -52,6 +56,7 @@
                     <button type="button" class="filter-tab active" data-filter="all" data-i18n="admin.filterAll">Wszystkie</button>
                     <button type="button" class="filter-tab" data-filter="active" data-i18n="admin.filterActive">Aktywne</button>
                     <button type="button" class="filter-tab" data-filter="used" data-i18n="admin.filterUsed">Zrealizowane</button>
+                    <button type="button" class="filter-tab" data-filter="expired" data-i18n="admin.filterExpired">Wygasłe</button>
                 </div>
                 <input type="text" id="admin-search" class="admin-search" data-i18n-placeholder="admin.searchPlaceholder" placeholder="Szukaj po PESEL, PIN lub nazwie leku...">
             </div>
