@@ -1,7 +1,5 @@
 const mongoose = require('mongoose');
-
-const VALIDITY_DAYS = 30;
-const VALIDITY_MS = VALIDITY_DAYS * 24 * 60 * 60 * 1000;
+const { VALIDITY_MS } = require('../../public/js/shared');
 
 const prescriptionSchema = new mongoose.Schema({
   pesel: { type: String, required: true },

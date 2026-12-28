@@ -4,6 +4,8 @@
 
 Aplikacja do wystawiania i realizacji e-recept. Projekt na przedmiot *Organizacja usług komercyjnych w Internecie* na Politechnice Poznańskiej.
 
+**[Demo w przeglądarce](https://kkamilll.github.io/mediFlow/)** (dane tylko w Twojej przeglądarce, hasła są na ekranie logowania)
+
 ![Podgląd aplikacji mediFlow](docs/preview.jpg)
 
 ## Funkcje
@@ -29,6 +31,7 @@ npm start    # http://localhost:3000
 | `npm run dev` | Uruchomienie z restartem po zmianach |
 | `npm run win-start`, `npm run win-dev` | To samo w Windows, ze zwolnieniem portu 3000 |
 | `npm test` | Testy API i bezpieczeństwa (wymagają lokalnej MongoDB) |
+| `npm run build:demo` | Wersja demo bez serwera w `dist/` |
 
 | Konto demo (tylko lokalnie) | Hasło |
 | --- | --- |
@@ -59,9 +62,12 @@ Node.js, Express, MongoDB (Mongoose), interfejs w HTML, CSS i JavaScript.
 ```
 server/   API, logowanie i modele danych
 public/   strony lekarza, farmaceuty i administratora
+demo/     API działające w przeglądarce, dla GitHub Pages
 test/     testy (node:test)
 docs/     opis API
 ```
+
+Każdy push do `main` uruchamia testy i publikuje demo.
 
 Endpointy: [docs/api.md](docs/api.md). Plany rozwoju: [TODO.md](TODO.md).
 

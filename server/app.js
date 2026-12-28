@@ -5,11 +5,10 @@ const mongoose = require('mongoose');
 const createAuth = require('./auth');
 const createLimiter = require('./limiter');
 const Prescription = require('./models/Prescription');
-const { PROMO_CODES, isValidPesel, calculatePrice } = require('../public/js/shared');
+const { LIMITS, PROMO_CODES, isValidPesel, parseMedication, calculatePrice } = require('../public/js/shared');
 
 const PUBLIC_DIR = path.join(__dirname, '../public');
 const PAGE_ROLES = { doctor: 'doctor', pharmacy: 'pharmacist', admin: 'admin' };
-const LIMITS = { medications: 20, text: 200, quantity: 100, price: 100000 };
 
 const CSP = [
   "default-src 'self'",
@@ -24,21 +23,6 @@ const CSP = [
 ].join('; ');
 
 const wrap = handler => (req, res, next) => handler(req, res, next).catch(next);
-
-function parseMedication(med) {
-  const text = value => (typeof value === 'string' ? value.trim() : '');
-  const name = text(med?.name);
-  const dosage = text(med?.dosage);
-  const quantity = Number(med?.quantity);
-  const price = Math.round(Number(med?.price) * 100) / 100;
-
-  const valid = name && name.length <= LIMITS.text
-    && dosage && dosage.length <= LIMITS.text
-    && Number.isInteger(quantity) && quantity > 0 && quantity <= LIMITS.quantity
-    && price > 0 && price <= LIMITS.price;
-
-  return valid ? { name, dosage, quantity, price, canDiscount: Boolean(med.canDiscount) } : null;
-}
 
 async function generatePin(pesel) {
   const taken = new Set(await Prescription.distinct('pin', { pesel }));

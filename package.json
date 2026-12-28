@@ -8,7 +8,8 @@
     "dev": "node --watch server/server.js",
     "win-start": "powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; exit 0\" && node server/server.js",
     "win-dev": "powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; exit 0\" && node --watch server/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:demo": "node scripts/build-demo.js"
   },
   "dependencies": {
     "dotenv": "^16.0.3",

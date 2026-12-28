@@ -10,6 +10,9 @@
     ];
     const PROMO_CODES = new Map([['MEDI10', 10], ['RABAT20', 20]]);
 
+    const LIMITS = { medications: 20, text: 200, quantity: 100, price: 100000 };
+    const VALIDITY_MS = 30 * 24 * 60 * 60 * 1000;
+
     function isValidPesel(pesel) {
         if (typeof pesel !== 'string' || !/^\d{11}$/.test(pesel)) return false;
 
@@ -25,6 +28,21 @@
         const day = Number(pesel.slice(4, 6));
         const date = new Date(Date.UTC(year, month - 1, day));
         return month >= 1 && month <= 12 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }
+
+    function parseMedication(med) {
+        const text = value => (typeof value === 'string' ? value.trim() : '');
+        const name = text(med?.name);
+        const dosage = text(med?.dosage);
+        const quantity = Number(med?.quantity);
+        const price = Math.round(Number(med?.price) * 100) / 100;
+
+        const valid = name && name.length <= LIMITS.text
+            && dosage && dosage.length <= LIMITS.text
+            && Number.isInteger(quantity) && quantity > 0 && quantity <= LIMITS.quantity
+            && price > 0 && price <= LIMITS.price;
+
+        return valid ? { name, dosage, quantity, price, canDiscount: Boolean(med.canDiscount) } : null;
     }
 
     function calculatePrice(medications, promoCode = '') {
@@ -49,5 +67,5 @@
         };
     }
 
-    return { PROMO_CODES, isValidPesel, calculatePrice };
+    return { PROMO_CODES, LIMITS, VALIDITY_MS, isValidPesel, parseMedication, calculatePrice };
 });
