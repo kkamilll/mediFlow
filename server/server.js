@@ -23,7 +23,7 @@ try {
 }
 
 mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ Connected to MongoDB (MediFlow)'))
+  .then(() => console.log('✅ Connected to MongoDB (mediFlow)'))
   .catch(err => {
     console.error('❌ MongoDB Connection Error:', err.message);
     console.log('\n--- TROUBLESHOOTING ---');
@@ -34,7 +34,7 @@ mongoose.connect(MONGO_URI)
 
 app.listen(PORT, HOST, () => {
   const url = `http://${isLocal ? 'localhost' : HOST}:${PORT}`;
-  console.log(`\n🚀 MEDIFLOW SYSTEM READY!`);
+  console.log(`\n🚀 mediFlow SYSTEM READY!`);
   console.log(`🌍 URL: ${url}`);
   console.log(`----------------------------------`);
 

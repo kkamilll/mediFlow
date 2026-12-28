@@ -1,10 +1,10 @@
-# MediFlow
+# mediFlow
 
-[![CI](https://github.com/kkamilll/MediFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/kkamilll/MediFlow/actions/workflows/ci.yml)
+[![CI](https://github.com/kkamilll/mediFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/kkamilll/mediFlow/actions/workflows/ci.yml)
 
 Aplikacja do wystawiania i realizacji e-recept. Projekt na przedmiot *Organizacja usług komercyjnych w Internecie* na Politechnice Poznańskiej.
 
-![Podgląd aplikacji MediFlow](docs/preview.jpg)
+![Podgląd aplikacji mediFlow](docs/preview.jpg)
 
 ## Funkcje
 

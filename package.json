@@ -1,7 +1,7 @@
 {
   "name": "mediflow",
   "version": "3.1.0",
-  "description": "MediFlow - Course assignment for Organization of Commercial Services on the Internet (Poznan University of Technology)",
+  "description": "mediFlow - Course assignment for Organization of Commercial Services on the Internet (Poznan University of Technology)",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",

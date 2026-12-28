@@ -1,7 +1,7 @@
 // Wspólne reguły dla przeglądarki i serwera (server/app.js ładuje ten sam plik).
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.MediFlow = factory();
+    else root.mediFlow = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
     const TIERS = [
         { from: 1000, percent: 25 },

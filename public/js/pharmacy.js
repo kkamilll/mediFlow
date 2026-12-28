@@ -106,7 +106,7 @@ function updateSummary() {
 
     // Po sprzedaży pokazujemy kwoty z serwera, dopóki nie zaczyna się kolejne zaznaczanie.
     const showReceipt = Boolean(receipt) && selected.length === 0;
-    const price = MediFlow.calculatePrice(selected, promoCode);
+    const price = mediFlow.calculatePrice(selected, promoCode);
     const { eligible, autoPercent, promoPercent } = price;
     const { subtotal, percent, discount, total } = showReceipt ? receipt : price;
 
@@ -157,10 +157,10 @@ function updateSummary() {
 
 function applyPromo() {
     const val = document.getElementById('promo-input').value.trim().toUpperCase();
-    if (MediFlow.PROMO_CODES.has(val)) {
+    if (mediFlow.PROMO_CODES.has(val)) {
         promoCode = val;
         if (currentPres) updateSummary();
-        UI.toast(I18N.t('pharmacy.promoApplied', { code: val, bonus: MediFlow.PROMO_CODES.get(val) }), 'success');
+        UI.toast(I18N.t('pharmacy.promoApplied', { code: val, bonus: mediFlow.PROMO_CODES.get(val) }), 'success');
     } else if (val === "") {
         UI.toast(I18N.t('pharmacy.promoEmpty'), 'warning');
     } else {

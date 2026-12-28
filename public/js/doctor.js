@@ -82,7 +82,7 @@ async function savePrescription() {
     const pesel = peselInput.value.trim();
     const peselError = document.getElementById('pesel-error');
     
-    if (!MediFlow.isValidPesel(pesel)) {
+    if (!mediFlow.isValidPesel(pesel)) {
         peselInput.classList.add('invalid');
         peselError.style.display = 'block';
         return;
