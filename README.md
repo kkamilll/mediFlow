@@ -4,7 +4,7 @@
 
 Aplikacja do wystawiania i realizacji e-recept. Projekt na przedmiot *Organizacja usług komercyjnych w Internecie* na Politechnice Poznańskiej.
 
-**[Demo w przeglądarce](https://kkamilll.github.io/mediFlow/)** (dane tylko w Twojej przeglądarce, hasła są na ekranie logowania)
+**[Demo](https://kkamilll.github.io/mediFlow/)** (dane tylko w Twojej przeglądarce, hasła są na ekranie logowania)
 
 ![Podgląd aplikacji mediFlow](docs/preview.jpg)
 
