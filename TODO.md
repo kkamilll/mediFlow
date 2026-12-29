@@ -1,5 +1,9 @@
 # TODO
 
+## Hosting
+
+- [ ] Wdrożyć na serwer według [docs/hosting.md](docs/hosting.md) i sprawdzić na żywo
+
 ## Pomysły na później
 
 - [ ] Osobne konta lekarzy i farmaceutów zamiast jednego hasła na rolę, z informacją, kto wystawił i zrealizował receptę.
