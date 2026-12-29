@@ -122,7 +122,7 @@ async function deleteOne(id) {
 
 async function clearUsed() {
     const usedCount = document.getElementById('stat-used').innerText;
-    if (usedCount === '0' || usedCount === '—' || usedCount === '?') {
+    if (usedCount === '0' || usedCount === '-' || usedCount === '?') {
         return UI.toast(I18N.t('index.noUsedAlert'), 'info');
     }
     const confirmed = await UI.confirm({
