@@ -1,22 +1,19 @@
 # TODO
 
-## Hosting
+## Funkcje
 
-- [ ] Wdrożyć na serwer według [docs/hosting.md](docs/hosting.md) i sprawdzić na żywo
+- [ ] Podpowiadanie nazw leków z Rejestru Produktów Leczniczych
+- [ ] Ostrzeżenia o interakcjach między lekami
+- [ ] Widok pacjenta z własnymi receptami i kodem QR dla apteki
+- [ ] Wybór okresu ważności recepty (teraz zawsze 30 dni)
 
-## Przed produkcją
+## Do poprawy
 
-- [ ] Szyfrowanie numerów PESEL i kodów PIN w bazie.
-- [ ] Sesje i liczniki prób w bazie, teraz są w pamięci i znikają po restarcie.
-- [ ] Kopie zapasowe, okres przechowywania danych i wymagania RODO.
+- [ ] Osobne konta lekarzy i farmaceutów zamiast jednego hasła na rolę
+- [ ] Dziennik zdarzeń: kto wystawił, wydał i usunął receptę
+- [ ] Szyfrowanie numerów PESEL i kodów PIN w bazie
+- [ ] Sesje i liczniki prób w bazie (teraz są w pamięci i znikają po restarcie)
+- [ ] Stronicowanie listy recept
+- [ ] Ustalić okres przechowywania danych pacjentów (RODO)
 
-## Pomysły
-
-- [ ] Osobne konta lekarzy i farmaceutów zamiast jednego hasła na rolę, z informacją, kto wystawił i zrealizował receptę.
-- [ ] Dziennik zdarzeń: logowania, wydania leków, usunięcia recept.
-- [ ] Baza leków z podpowiadaniem nazw i cen (np. Rejestr Produktów Leczniczych).
-- [ ] Ostrzeżenia o interakcjach między lekami.
-- [ ] Widok pacjenta: podgląd własnych recept i kod QR dla apteki.
-- [ ] Wysyłka kodu PIN przez SMS lub e-mail.
-- [ ] Wybór okresu ważności recepty (np. 7 dni dla antybiotyków, 365 dni dla leków stałych).
-- [ ] Wykres sprzedaży i stronicowanie listy w panelu administratora.
+Hosting i baza danych: [README](README.md#hosting).

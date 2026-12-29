@@ -1,9 +1,16 @@
 # Hosting
 
-| | GitHub Pages (demo) | Serwer |
-| --- | --- | --- |
-| Dane | w przeglądarce, na jednym urządzeniu | wspólne, w MongoDB |
-| Logowanie i blokady | tylko pokazowe | tak |
+## Porównanie
+
+| | GitHub Pages (demo) | Na komputerze (teraz) | Własny serwer (VPS) | Render |
+| --- | --- | --- | --- | --- |
+| Baza | w przeglądarce | MongoDB | MongoDB na serwerze albo Atlas | MongoDB Atlas |
+| Gdzie są dane | localStorage, tylko na tym urządzeniu | baza `mediflow` w lokalnym MongoDB | adres w `MONGO_URI` | adres w `MONGO_URI` |
+| Logowanie i blokady | tylko pokazowe | tak | tak | tak |
+| HTTPS | jest | niepotrzebny | Caddy lub Nginx | jest |
+| Zmiany w kodzie | nie | nie | nie | nie |
+
+Aplikacja nie zapisuje danych w plikach, więc hosting nie potrzebuje trwałego dysku.
 
 ## GitHub Pages
 

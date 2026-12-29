@@ -53,12 +53,16 @@ Skopiuj [`.env.example`](.env.example) do `.env`.
 
 ## Hosting
 
-| | GitHub Pages (demo) | Serwer |
-| --- | --- | --- |
-| Dane | w przeglądarce, na jednym urządzeniu | wspólne, w MongoDB |
-| Logowanie i blokady | tylko pokazowe | tak |
+| | Gdzie | Baza | Co trzeba zrobić |
+| --- | --- | --- | --- |
+| **Teraz** | GitHub Pages (demo) | w przeglądarce | nic, publikuje się po `git push` |
+| **Teraz** | Na komputerze | MongoDB | `npm start` |
+| **Może być** | Render | MongoDB Atlas | podłączyć repozytorium, ustawić `MONGO_URI` i hasła ról |
+| **Może być** | Własny serwer (VPS) | MongoDB na serwerze albo Atlas | Node.js, domena i HTTPS (Caddy lub Nginx) |
 
-Krok po kroku (GitHub Pages, Render + MongoDB Atlas, własny serwer): [docs/hosting.md](docs/hosting.md).
+W demo logowanie i blokady są tylko pokazowe.
+
+Krok po kroku: [docs/hosting.md](docs/hosting.md).
 
 ## Bezpieczeństwo
 
